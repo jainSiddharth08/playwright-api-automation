@@ -1,0 +1,13 @@
+[
+  {
+    "testName": "mock-get-existing-user",
+    "method": "GET",
+    "endpoint": "/api/users/2",
+    "responseBodyResource": "wiremock/responses/users/get-user-2.json",
+    "expectedStatus": 200,
+    "expectedUserId": 2,
+    "expectedEmail": "mock.janet@reqres.test",
+    "expectedFirstName": "MockJanet",
+    "expectedLastName": "Weaver"
+  }
+]

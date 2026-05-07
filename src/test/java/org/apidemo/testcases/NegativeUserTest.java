@@ -15,7 +15,7 @@ import org.testng.annotations.Test;
 
 public class NegativeUserTest extends ApiBaseTest {
 
-    @Test(dataProvider = "getMissingUserData", dataProviderClass = TestDataProviders.class)
+    @Test(priority = 7, dataProvider = "getMissingUserData", dataProviderClass = TestDataProviders.class)
     public void testGetNonExistentUser(GetUserScenario scenario) {
         APIResponse response = execute(
                 scenario.testName,
@@ -29,7 +29,7 @@ public class NegativeUserTest extends ApiBaseTest {
         }
     }
 
-    @Test(dataProvider = "loginNegativeData", dataProviderClass = TestDataProviders.class)
+    @Test(priority = 8, dataProvider = "loginNegativeData", dataProviderClass = TestDataProviders.class)
     public void testLoginValidation(LoginScenario scenario) {
         APIResponse response = execute(
                 scenario.testName,

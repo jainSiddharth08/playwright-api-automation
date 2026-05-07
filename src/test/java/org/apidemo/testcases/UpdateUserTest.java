@@ -14,7 +14,7 @@ import org.testng.annotations.Test;
 
 public class UpdateUserTest extends ApiBaseTest {
 
-    @Test(dataProvider = "putUserData", dataProviderClass = TestDataProviders.class)
+    @Test(priority = 4, dataProvider = "putUserData", dataProviderClass = TestDataProviders.class)
     public void testPutUpdateUser(UpdateUserScenario scenario) {
         APIResponse response = execute(
                 scenario.testName,
@@ -30,7 +30,7 @@ public class UpdateUserTest extends ApiBaseTest {
         ApiAssertions.assertNotBlank(updateUser.updatedAt, "updatedAt should not be blank");
     }
 
-    @Test(dataProvider = "patchUserData", dataProviderClass = TestDataProviders.class)
+    @Test(priority = 5, dataProvider = "patchUserData", dataProviderClass = TestDataProviders.class)
     public void testPatchUpdateUser(UpdateUserScenario scenario) {
         APIResponse response = execute(
                 scenario.testName,

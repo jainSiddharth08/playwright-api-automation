@@ -10,7 +10,7 @@ import org.testng.annotations.Test;
 
 public class DeleteUserTest extends ApiBaseTest {
 
-    @Test(dataProvider = "deleteUserData", dataProviderClass = TestDataProviders.class)
+    @Test(priority = 6, dataProvider = "deleteUserData", dataProviderClass = TestDataProviders.class)
     public void testDeleteUser(DeleteUserScenario scenario) {
         APIResponse response = execute(
                 scenario.testName,

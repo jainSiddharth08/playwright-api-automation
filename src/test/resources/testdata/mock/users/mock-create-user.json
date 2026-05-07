@@ -1,0 +1,12 @@
+[
+  {
+    "testName": "mock-create-user",
+    "method": "POST",
+    "endpoint": "/api/users",
+    "requestBodyResource": "wiremock/requests/users/create-user.json",
+    "responseBodyResource": "wiremock/responses/users/create-user.json",
+    "expectedStatus": 201,
+    "expectedName": "Mock User",
+    "expectedJob": "Mock QA Engineer"
+  }
+]

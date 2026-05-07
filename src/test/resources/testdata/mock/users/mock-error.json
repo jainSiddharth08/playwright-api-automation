@@ -1,0 +1,10 @@
+[
+  {
+    "testName": "mock-service-unavailable",
+    "method": "GET",
+    "endpoint": "/api/users/500",
+    "responseBodyResource": "wiremock/responses/errors/service-unavailable.json",
+    "expectedStatus": 503,
+    "expectedError": "Service temporarily unavailable"
+  }
+]

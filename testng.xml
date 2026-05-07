@@ -1,0 +1,19 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="API Demo Automation Suite" verbose="1" parallel="false">
+    <test name="Live ReqRes API Tests" preserve-order="true">
+        <classes>
+            <class name="org.apidemo.testcases.AuthTest"/>
+            <class name="org.apidemo.testcases.GetUserTest"/>
+            <class name="org.apidemo.testcases.CreateUserTest"/>
+            <class name="org.apidemo.testcases.UpdateUserTest"/>
+            <class name="org.apidemo.testcases.DeleteUserTest"/>
+            <class name="org.apidemo.testcases.NegativeUserTest"/>
+        </classes>
+    </test>
+
+    <test name="WireMock API Tests" preserve-order="true">
+        <classes>
+            <class name="org.apidemo.testcases.MockUserTest"/>
+        </classes>
+    </test>
+</suite>

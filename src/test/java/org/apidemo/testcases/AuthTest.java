@@ -14,7 +14,7 @@ import org.testng.annotations.Test;
 
 public class AuthTest extends ApiBaseTest {
 
-    @Test(dataProvider = "loginSuccessData", dataProviderClass = TestDataProviders.class)
+    @Test(priority = 1, dataProvider = "loginSuccessData", dataProviderClass = TestDataProviders.class)
     public void testSuccessfulLogin(LoginScenario scenario) {
         APIResponse response = execute(
                 scenario.testName,

@@ -12,7 +12,7 @@ import org.testng.annotations.Test;
 
 public class GetUserTest extends ApiBaseTest {
 
-    @Test(dataProvider = "getUserData", dataProviderClass = TestDataProviders.class)
+    @Test(priority = 2, dataProvider = "getUserData", dataProviderClass = TestDataProviders.class)
     public void testGetSingleUser(GetUserScenario scenario) {
         APIResponse response = execute(
                 scenario.testName,

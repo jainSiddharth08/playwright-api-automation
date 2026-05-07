@@ -1,0 +1,9 @@
+{
+  "data": {
+    "id": 2,
+    "email": "mock.janet@reqres.test",
+    "first_name": "MockJanet",
+    "last_name": "Weaver",
+    "avatar": "https://reqres.test/img/faces/2-image.jpg"
+  }
+}

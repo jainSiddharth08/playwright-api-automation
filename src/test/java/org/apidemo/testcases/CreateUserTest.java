@@ -14,7 +14,7 @@ import org.testng.annotations.Test;
 
 public class CreateUserTest extends ApiBaseTest {
 
-    @Test(dataProvider = "createUserData", dataProviderClass = TestDataProviders.class)
+    @Test(priority = 3, dataProvider = "createUserData", dataProviderClass = TestDataProviders.class)
     public void testCreateUser(CreateUserScenario scenario) {
         APIResponse response = execute(
                 scenario.testName,
