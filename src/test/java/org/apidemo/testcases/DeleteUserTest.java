@@ -3,20 +3,24 @@ package org.apidemo.testcases;
 import com.microsoft.playwright.APIResponse;
 import org.apidemo.base.ApiBaseTest;
 import org.apidemo.constants.Endpoints;
-import org.testng.Assert;
+import org.apidemo.constants.HttpMethod;
+import org.apidemo.models.testdata.DeleteUserScenario;
+import org.apidemo.utils.TestDataProviders;
 import org.testng.annotations.Test;
 
 public class DeleteUserTest extends ApiBaseTest {
-    @Test
-    public void testDeleteUser() {
-        APIResponse response = apiClient.delete(Endpoints.resolve(Endpoints.USER_BY_ID, "id", "2"));
 
-        apiClient.logResponse(response);
+    @Test(dataProvider = "deleteUserData", dataProviderClass = TestDataProviders.class)
+    public void testDeleteUser(DeleteUserScenario scenario) {
+        APIResponse response = execute(
+                scenario.testName,
+                HttpMethod.DELETE,
+                Endpoints.resolve(Endpoints.USER_BY_ID, "id", scenario.userId),
+                scenario.expectedStatus
+        );
 
-        Assert.assertEquals(response.status(), 204, "Expected 204 no content");
-
-        Assert.assertTrue(response.text().isEmpty(), "Expected deleted user");
-
-        System.out.println("✅ User deleted successfully — 204 No Content");
+        if (scenario.expectEmptyBody) {
+            assertEmptyBody(response, "Delete response body should be empty.");
+        }
     }
 }

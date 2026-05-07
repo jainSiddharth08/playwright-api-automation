@@ -1,0 +1,10 @@
+[
+  {
+    "testName": "put-update-user-2",
+    "userId": "2",
+    "name": "Siddharth Jain",
+    "job": "Senior QA Engineer",
+    "expectedStatus": 200,
+    "expectNameAbsent": false
+  }
+]

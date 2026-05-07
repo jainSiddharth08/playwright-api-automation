@@ -3,22 +3,31 @@ package org.apidemo.testcases;
 import com.microsoft.playwright.APIResponse;
 import org.apidemo.base.ApiBaseTest;
 import org.apidemo.constants.Endpoints;
+import org.apidemo.constants.HttpMethod;
 import org.apidemo.models.Request.LoginRequest;
-import org.testng.Assert;
+import org.apidemo.models.Response.LoginResponse;
+import org.apidemo.models.testdata.LoginScenario;
+import org.apidemo.utils.ApiAssertions;
+import org.apidemo.utils.TestDataProviders;
+import org.apidemo.utils.TokenManager;
 import org.testng.annotations.Test;
 
 public class AuthTest extends ApiBaseTest {
-    // ─── Successful Login ────────────────────────────────────
-    @Test(priority = 1)
-    public void testSuccessfulLogin() {
-        // ReqRes has preset valid credentials
-        LoginRequest requestBody = new LoginRequest("eve.holt@reqres.in", "cityslicka");
 
-        APIResponse response = apiClient.post(Endpoints.LOGIN, requestBody);
-        apiClient.logResponse(response);
+    @Test(dataProvider = "loginSuccessData", dataProviderClass = TestDataProviders.class)
+    public void testSuccessfulLogin(LoginScenario scenario) {
+        APIResponse response = execute(
+                scenario.testName,
+                HttpMethod.POST,
+                Endpoints.LOGIN,
+                new LoginRequest(scenario.email, scenario.password),
+                scenario.expectedStatus
+        );
 
-        //Assert 200 OK
-        Assert.assertEquals(response.status(), 200, "Expected successful login");
+        LoginResponse loginResponse = parse(response, LoginResponse.class);
+        if (scenario.expectToken) {
+            ApiAssertions.assertNotBlank(loginResponse.token, "Token should be returned for successful login");
+            TokenManager.setAuthToken(loginResponse.token);
+        }
     }
-
 }

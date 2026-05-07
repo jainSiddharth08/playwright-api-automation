@@ -1,0 +1,8 @@
+[
+  {
+    "testName": "get-missing-user-999",
+    "userId": "999",
+    "expectedStatus": 404,
+    "expectEmptyBody": true
+  }
+]

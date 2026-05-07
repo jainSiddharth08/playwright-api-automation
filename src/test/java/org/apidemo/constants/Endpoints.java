@@ -1,19 +1,26 @@
 package org.apidemo.constants;
 
-public class Endpoints {
-    private Endpoints() {}
-        // Users
-        public static final String USERS         = "/api/users";
-        public static final String USER_BY_ID    = "/api/users/{id}";
+public final class Endpoints {
+    public static final String USERS = "/api/users";
+    public static final String USER_BY_ID = "/api/users/{id}";
+    public static final String LOGIN = "/api/login";
+    public static final String REGISTER = "/api/register";
 
-        // Auth
-        public static final String LOGIN         = "/api/login";
-        public static final String REGISTER      = "/api/register";
+    private Endpoints() {
+    }
 
-        // Utility method for path params
-        // e.g. resolve(USER_BY_ID, "id", "2") → "/api/users/2"
-        public static String resolve(String endpoint, String key, String value) {
-            return endpoint.replace("{" + key + "}", value);
+    public static String resolve(String endpoint, String... pathParams) {
+        if (pathParams == null || pathParams.length == 0) {
+            return endpoint;
         }
-}
+        if (pathParams.length % 2 != 0) {
+            throw new IllegalArgumentException("Path parameters must be provided as key/value pairs");
+        }
 
+        String resolvedEndpoint = endpoint;
+        for (int index = 0; index < pathParams.length; index += 2) {
+            resolvedEndpoint = resolvedEndpoint.replace("{" + pathParams[index] + "}", pathParams[index + 1]);
+        }
+        return resolvedEndpoint;
+    }
+}

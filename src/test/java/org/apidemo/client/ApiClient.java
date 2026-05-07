@@ -3,13 +3,20 @@ package org.apidemo.client;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.microsoft.playwright.APIRequestContext;
 import com.microsoft.playwright.APIResponse;
+import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.options.RequestOptions;
+import org.apidemo.constants.HttpMethod;
+import org.apidemo.exceptions.ApiRequestException;
+import org.apidemo.exceptions.ResponseParseException;
+import org.apidemo.reporting.ReportLogger;
 
 import java.util.Map;
+import java.util.Objects;
 
-import static com.microsoft.playwright.options.RequestOptions.*;
+import static com.microsoft.playwright.options.RequestOptions.create;
 
 public class ApiClient {
 
@@ -21,78 +28,156 @@ public class ApiClient {
         this.gson = gson;
     }
 
-    // ─── GET ────────────────────────────────────────────────
+    public APIResponse execute(ApiRequestData requestData) {
+        validate(requestData);
+        ReportLogger.logRequest(requestData, gson);
+        try {
+            APIResponse response = dispatch(requestData);
+            ReportLogger.logResponse(response);
+            return response;
+        } catch (PlaywrightException exception) {
+            throw new ApiRequestException(
+                    String.format("Failed to execute %s request for %s",
+                            requestData.getMethod(),
+                            requestData.getEndpoint()),
+                    exception
+            );
+        }
+    }
+
     public APIResponse get(String endpoint) {
-        return request.get(endpoint);
+        return execute(ApiRequestData.builder()
+                .method(HttpMethod.GET)
+                .endpoint(endpoint)
+                .build());
     }
 
     public APIResponse get(String endpoint, Map<String, String> queryParams) {
-        RequestOptions options = RequestOptions.create();
-        // Set each param individually — Playwright doesn't accept a Map directly
-        queryParams.forEach(options::setQueryParam);
-        return request.get(endpoint, options);
+        return execute(ApiRequestData.builder()
+                .method(HttpMethod.GET)
+                .endpoint(endpoint)
+                .queryParams(queryParams)
+                .build());
     }
 
-    // ─── GET with Auth token ─────────────────────────────────
     public APIResponse getWithAuth(String endpoint, String token) {
-        return request.get(endpoint, RequestOptions.create()
-                .setHeader("Authorization", "Bearer " + token));
+        return execute(ApiRequestData.builder()
+                .method(HttpMethod.GET)
+                .endpoint(endpoint)
+                .authToken(token)
+                .build());
     }
 
-    // ─── POST ───────────────────────────────────────────────
     public APIResponse post(String endpoint, Object body) {
-        return request.post(endpoint, create()
-                .setData(gson.toJson(body)));
+        return execute(ApiRequestData.builder()
+                .method(HttpMethod.POST)
+                .endpoint(endpoint)
+                .body(body)
+                .build());
     }
 
-    // ─── POST with Auth token ────────────────────────────────
     public APIResponse postWithAuth(String endpoint, Object body, String token) {
-        return request.post(endpoint, RequestOptions.create()
-                .setHeader("Authorization", "Bearer " + token)
-                .setData(gson.toJson(body)));
+        return execute(ApiRequestData.builder()
+                .method(HttpMethod.POST)
+                .endpoint(endpoint)
+                .body(body)
+                .authToken(token)
+                .build());
     }
 
-    // ─── PUT ────────────────────────────────────────────────
     public APIResponse put(String endpoint, Object body) {
-        return request.put(endpoint, create()
-                .setData(gson.toJson(body)));
+        return execute(ApiRequestData.builder()
+                .method(HttpMethod.PUT)
+                .endpoint(endpoint)
+                .body(body)
+                .build());
     }
 
-    // ─── PATCH ──────────────────────────────────────────────
     public APIResponse patch(String endpoint, Object body) {
-        return request.patch(endpoint, create()
-                .setData(gson.toJson(body)));
+        return execute(ApiRequestData.builder()
+                .method(HttpMethod.PATCH)
+                .endpoint(endpoint)
+                .body(body)
+                .build());
     }
 
-    // ─── DELETE ─────────────────────────────────────────────
     public APIResponse delete(String endpoint) {
-        return request.delete(endpoint);
+        return execute(ApiRequestData.builder()
+                .method(HttpMethod.DELETE)
+                .endpoint(endpoint)
+                .build());
     }
 
-    // ─── DELETE with Auth token ──────────────────────────────
     public APIResponse deleteWithAuth(String endpoint, String token) {
-        return request.delete(endpoint, RequestOptions.create()
-                .setHeader("Authorization", "Bearer " + token));
+        return execute(ApiRequestData.builder()
+                .method(HttpMethod.DELETE)
+                .endpoint(endpoint)
+                .authToken(token)
+                .build());
     }
 
-    // ─── PARSE RESPONSE ─────────────────────────────────────
-    // Generic method to deserialize any response into any class
     public <T> T parse(APIResponse response, Class<T> clazz) {
-        return gson.fromJson(response.text(), clazz);
+        try {
+            return gson.fromJson(getResponseBody(response), clazz);
+        } catch (Exception exception) {
+            throw new ResponseParseException("Failed to parse response into " + clazz.getSimpleName(), exception);
+        }
     }
 
-    // ─── EXTRACT SINGLE FIELD ────────────────────────────────
     public String extractField(APIResponse response, String fieldName) {
-        JsonObject jsonObject = gson.fromJson(response.text(), JsonObject.class);
+        JsonObject jsonObject = JsonParser.parseString(getResponseBody(response)).getAsJsonObject();
         JsonElement element = jsonObject.get(fieldName);
         return element != null ? element.getAsString() : null;
     }
 
-    // ─── LOGGING HELPER ─────────────────────────────────────
     public void logResponse(APIResponse response) {
-        System.out.println("─────────────────────────────────");
-        System.out.println("📡 Status  : " + response.status());
-        System.out.println("📦 Body    : " + response.text());
-        System.out.println("─────────────────────────────────");
+        ReportLogger.logResponse(response);
+    }
+
+    public String getResponseBody(APIResponse response) {
+        return response.text();
+    }
+
+    private APIResponse dispatch(ApiRequestData requestData) {
+        RequestOptions options = buildOptions(requestData);
+        switch (requestData.getMethod()) {
+            case GET:
+                return request.get(requestData.getEndpoint(), options);
+            case POST:
+                return request.post(requestData.getEndpoint(), options);
+            case PUT:
+                return request.put(requestData.getEndpoint(), options);
+            case PATCH:
+                return request.patch(requestData.getEndpoint(), options);
+            case DELETE:
+                return request.delete(requestData.getEndpoint(), options);
+            default:
+                throw new IllegalArgumentException("Unsupported HTTP method: " + requestData.getMethod());
+        }
+    }
+
+    private RequestOptions buildOptions(ApiRequestData requestData) {
+        RequestOptions options = create();
+        requestData.getHeaders().forEach(options::setHeader);
+        requestData.getQueryParams().forEach(options::setQueryParam);
+
+        if (requestData.getAuthToken() != null && !requestData.getAuthToken().trim().isEmpty()) {
+            options.setHeader("Authorization", "Bearer " + requestData.getAuthToken());
+        }
+
+        if (requestData.getBody() != null) {
+            if (requestData.getBody() instanceof String) {
+                options.setData((String) requestData.getBody());
+            } else {
+                options.setData(gson.toJson(requestData.getBody()));
+            }
+        }
+        return options;
+    }
+
+    private void validate(ApiRequestData requestData) {
+        Objects.requireNonNull(requestData, "ApiRequestData cannot be null");
+        Objects.requireNonNull(requestData.getMethod(), "HTTP method cannot be null");
+        Objects.requireNonNull(requestData.getEndpoint(), "Endpoint cannot be null");
     }
 }

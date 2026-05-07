@@ -1,29 +1,31 @@
 package org.apidemo.utils;
 
-public class TokenManager {
-    private static String authToken;
+import java.util.concurrent.atomic.AtomicReference;
+
+public final class TokenManager {
+    private static final AtomicReference<String> AUTH_TOKEN = new AtomicReference<>();
 
     private TokenManager() {
     }
 
     public static void setAuthToken(String token) {
-        authToken = token;
-        System.out.println("🔑 Token stored: " + token);
+        AUTH_TOKEN.set(token);
     }
 
     public static String getAuthToken() {
-        if (authToken == null || authToken.isEmpty()) {
-            throw new IllegalStateException("Auth token is not set. Ensure LoginTest runs before tests that need it.");
+        String token = AUTH_TOKEN.get();
+        if (token == null || token.isEmpty()) {
+            throw new IllegalStateException("Auth token is not set. Ensure login runs before protected API calls.");
         }
-        return authToken;
+        return token;
     }
 
     public static boolean hasAuthToken() {
-        return authToken != null && !authToken.isEmpty();
+        String token = AUTH_TOKEN.get();
+        return token != null && !token.isEmpty();
     }
 
     public static void clearAuthToken() {
-        authToken = null;
-        System.out.println("🗑️ Token cleared");
+        AUTH_TOKEN.set(null);
     }
 }

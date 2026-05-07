@@ -1,0 +1,12 @@
+[
+  {
+    "testName": "get-existing-user-2",
+    "userId": "2",
+    "expectedStatus": 200,
+    "expectedUserId": 2,
+    "expectedEmail": "janet.weaver@reqres.in",
+    "expectedFirstName": "Janet",
+    "expectedLastName": "Weaver",
+    "expectEmptyBody": false
+  }
+]

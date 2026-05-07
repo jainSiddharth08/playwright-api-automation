@@ -1,0 +1,18 @@
+[
+  {
+    "testName": "login-missing-password",
+    "email": "peter@klaven.com",
+    "password": null,
+    "expectedStatus": 400,
+    "expectToken": false,
+    "expectedError": "Missing password"
+  },
+  {
+    "testName": "login-missing-email-and-password",
+    "email": null,
+    "password": null,
+    "expectedStatus": 400,
+    "expectToken": false,
+    "expectedError": "Missing email or username"
+  }
+]

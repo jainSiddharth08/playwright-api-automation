@@ -1,0 +1,8 @@
+[
+  {
+    "testName": "delete-user-2",
+    "userId": "2",
+    "expectedStatus": 204,
+    "expectEmptyBody": true
+  }
+]

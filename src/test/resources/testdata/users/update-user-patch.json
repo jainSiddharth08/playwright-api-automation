@@ -1,0 +1,9 @@
+[
+  {
+    "testName": "patch-update-user-2",
+    "userId": "2",
+    "job": "Lead Automation Engineer",
+    "expectedStatus": 200,
+    "expectNameAbsent": true
+  }
+]

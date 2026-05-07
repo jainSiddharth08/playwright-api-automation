@@ -3,57 +3,44 @@ package org.apidemo.testcases;
 import com.microsoft.playwright.APIResponse;
 import org.apidemo.base.ApiBaseTest;
 import org.apidemo.constants.Endpoints;
+import org.apidemo.constants.HttpMethod;
 import org.apidemo.models.Request.LoginRequest;
 import org.apidemo.models.Response.ErrorResponse;
+import org.apidemo.models.testdata.GetUserScenario;
+import org.apidemo.models.testdata.LoginScenario;
+import org.apidemo.utils.ApiAssertions;
+import org.apidemo.utils.TestDataProviders;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import java.util.HashSet;
-
 public class NegativeUserTest extends ApiBaseTest {
-    @Test(priority=1)
-    public void testGetNonExistentUser() {
-        APIResponse apiResponse = apiClient.get(Endpoints.resolve(Endpoints.USER_BY_ID,"id", "999"));
 
-        apiClient.logResponse(apiResponse);
+    @Test(dataProvider = "getMissingUserData", dataProviderClass = TestDataProviders.class)
+    public void testGetNonExistentUser(GetUserScenario scenario) {
+        APIResponse response = execute(
+                scenario.testName,
+                HttpMethod.GET,
+                Endpoints.resolve(Endpoints.USER_BY_ID, "id", scenario.userId),
+                scenario.expectedStatus
+        );
 
-        Assert.assertEquals(apiResponse.status(), 404, "Expected 404 Not Found");
-
-        Assert.assertTrue(apiResponse.text().equals("{}") || apiResponse.text().isEmpty(), "Expected empty body for 404");
-
-        System.out.println("✅ 404 confirmed for non-existent user");
+        if (scenario.expectEmptyBody) {
+            assertEmptyBody(response, "Expected empty body for missing user.");
+        }
     }
 
-    @Test(priority=2)
-    public void testLoginMissingPassword() {
-        LoginRequest loginRequest = new LoginRequest("peter@klaven.com", null);
+    @Test(dataProvider = "loginNegativeData", dataProviderClass = TestDataProviders.class)
+    public void testLoginValidation(LoginScenario scenario) {
+        APIResponse response = execute(
+                scenario.testName,
+                HttpMethod.POST,
+                Endpoints.LOGIN,
+                new LoginRequest(scenario.email, scenario.password),
+                scenario.expectedStatus
+        );
 
-        APIResponse apiResponse = apiClient.post(Endpoints.LOGIN, loginRequest);
-        apiClient.logResponse(apiResponse);
-
-        Assert.assertEquals(apiResponse.status(), 400, "Expected 400 Bad Request");
-
-        ErrorResponse errorResponse = apiClient.parse(apiResponse, ErrorResponse.class);
-
-        Assert.assertNotNull(errorResponse.error, "Error message should not be null");
-        Assert.assertFalse(errorResponse.error.isEmpty(), "Error message should not be empty");
-
-        System.out.println("✅ 400 confirmed — Error: " + errorResponse.error);
-    }
-
-    @Test(priority=3)
-    public void testLoginMissingEmailAndPassword() {
-        LoginRequest loginRequest = new LoginRequest(null, null);
-
-        APIResponse apiResponse = apiClient.post(Endpoints.LOGIN, loginRequest);
-
-        apiClient.logResponse(apiResponse);
-
-        Assert.assertEquals(apiResponse.status(), 400, "Expected 400 Bad Request");
-
-        ErrorResponse errorResponse = apiClient.parse(apiResponse, ErrorResponse.class);
-        Assert.assertNotNull(errorResponse.error, "Error message should not be null");
-
-        System.out.println("✅ 400 confirmed — Error: " + errorResponse.error);
+        ErrorResponse errorResponse = parse(response, ErrorResponse.class);
+        ApiAssertions.assertNotBlank(errorResponse.error, "Error message should not be blank");
+        Assert.assertEquals(errorResponse.error, scenario.expectedError, "Unexpected error message");
     }
 }

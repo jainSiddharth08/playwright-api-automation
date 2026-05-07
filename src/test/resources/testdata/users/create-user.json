@@ -1,0 +1,14 @@
+[
+  {
+    "testName": "create-qa-engineer",
+    "name": "John Doe",
+    "job": "QA Engineer",
+    "expectedStatus": 201
+  },
+  {
+    "testName": "create-automation-architect",
+    "name": "Asha Nair",
+    "job": "Automation Architect",
+    "expectedStatus": 201
+  }
+]
